@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>0xKit — offline dev toolbox</title>
+  <meta name="description" content="0xKit is a fast, offline dev toolbox: JSON, Base64, JWT, hashing, regex, diff, colors and more. Nothing ever leaves your browser.">
+  <meta name="theme-color" content="#070b0f">
+  <meta property="og:title" content="0xKit — offline dev toolbox">
+  <meta property="og:description" content="14 developer utilities that run 100% in your browser. No accounts, no network calls.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b0f'/%3E%3Ctext x='32' y='43' font-family='Consolas,monospace' font-size='30' font-weight='700' text-anchor='middle' fill='%2322d3ee'%3E0x%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="#json" aria-label="0xKit home">
+        <span class="brand-mark">0x</span>
+        <span class="brand-text"><strong>0xKit</strong><small>offline dev toolbox</small></span>
+      </a>
+      <label class="search">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="search" type="search" placeholder="Search tools…" autocomplete="off" spellcheck="false" aria-label="Search tools">
+        <kbd>/</kbd>
+      </label>
+      <nav id="nav" class="nav" aria-label="Tools"></nav>
+      <div class="sidebar-foot">
+        <span class="pulse-dot"></span> 100% local · zero requests
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-info">
+          <span id="toolGlyph" class="tool-glyph" aria-hidden="true">{ }</span>
+          <div>
+            <h1 id="toolName">JSON Studio</h1>
+            <p id="toolDesc">Format, validate and minify JSON.</p>
+          </div>
+        </div>
+        <span id="toolGroup" class="group-pill">Data</span>
+      </header>
+      <section id="panel" class="panel"></section>
+      <footer class="foot">
+        No accounts, no analytics, no network calls — everything runs in this tab.
+      </footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="kit.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
