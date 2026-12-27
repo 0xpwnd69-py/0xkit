@@ -543,7 +543,7 @@
       const [r, g, b] = hslToRgb(Number(m[1]), Number(m[2]), Number(m[3]));
       return ok({ r, g, b });
     }
-    return err('Unsupported color — try #22d3ee, rgb(34, 211, 238) or hsl(188, 86%, 53%)');
+    return err('Unsupported color - try #c2401f, rgb(194, 64, 31) or hsl(12, 72%, 44%)');
   }
 
   function relativeLuminance(rgb) {

@@ -826,7 +826,7 @@
     keywords: 'color hex rgb hsl contrast wcag accessibility convert',
     desc: 'Convert HEX, RGB and HSL colors and check WCAG contrast against black and white.',
     render(panel) {
-      const input = el('input', { class: 'txt grow', type: 'text', spellcheck: 'false', value: '#22d3ee', placeholder: '#22d3ee, rgb(34, 211, 238), hsl(188, 86%, 53%)', 'aria-label': 'Color value' });
+      const input = el('input', { class: 'txt grow', type: 'text', spellcheck: 'false', value: '#c2401f', placeholder: '#c2401f, rgb(194, 64, 31), hsl(12, 72%, 44%)', 'aria-label': 'Color value' });
       const status = statusLine();
       const swatch = el('div', { class: 'swatch', 'aria-label': 'Color preview' });
       const values = {};
@@ -852,7 +852,7 @@
       function update() {
         const res = K.colorInfo(input.value);
         if (!res.ok) {
-          swatch.style.background = 'repeating-linear-gradient(45deg, #0d151d, #0d151d 8px, #101b25 8px, #101b25 16px)';
+          swatch.style.background = 'repeating-linear-gradient(45deg, #eae4d6, #eae4d6 8px, #d6cebc 8px, #d6cebc 16px)';
           defs.forEach(([, key]) => { values[key].textContent = '—'; });
           ['onBlack', 'onWhite'].forEach((key) => { contrast[key].ratio.textContent = '—'; contrast[key].chip.textContent = '—'; contrast[key].chip.className = 'chip'; });
           setStatus(status, res.error, 'error');

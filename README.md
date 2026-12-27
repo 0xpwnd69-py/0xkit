@@ -4,8 +4,8 @@
 
 [![CI](https://github.com/0xpwnd69-py/0xkit/actions/workflows/ci.yml/badge.svg)](https://github.com/0xpwnd69-py/0xkit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Dependencies](https://img.shields.io/badge/dependencies-0-34d399)](#)
-[![100% client-side](https://img.shields.io/badge/100%25-client--side-22d3ee)](#privacy)
+[![Dependencies](https://img.shields.io/badge/dependencies-0-2d7a4f)](#)
+[![100% client-side](https://img.shields.io/badge/100%25-client--side-c2401f)](#privacy)
 
 ### [Open 0xKit →](https://0xpwnd69-py.github.io/0xkit/)
 
@@ -63,7 +63,7 @@ node --test
 ```
 0xkit/
 ├── index.html          # app shell
-├── styles.css          # dark neon UI (responsive, reduced-motion aware)
+├── styles.css          # paper-and-ink UI (responsive, reduced-motion aware)
 ├── app.js              # UI rendering + tool wiring
 ├── kit.js              # pure logic (works in browser and Node)
 ├── test/kit.test.mjs   # unit tests for kit.js
