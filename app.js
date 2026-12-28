@@ -622,21 +622,17 @@
       const view = el('div', { class: 'regex-view', 'aria-label': 'Highlighted matches' });
       const list = el('div', { class: 'list' });
       const status = statusLine();
+      let cancelRun = () => {};
 
-      function update() {
-        const res = K.runRegex(pattern.value, flags.value, text.value);
-        list.textContent = '';
+      function renderResult(res, marked, src, activeFlags) {
         if (!res.ok) {
-          view.textContent = text.value;
+          view.textContent = src;
           setStatus(status, res.error, 'error');
           return;
         }
-        const hl = K.runRegex(pattern.value, flags.value.includes('g') ? flags.value : flags.value + 'g', text.value);
-        const marked = hl.ok ? hl.value.matches : res.value.matches;
         view.textContent = '';
-        const src = text.value;
         let pos = 0;
-        for (const m of marked) {
+        for (const m of marked || res.value.matches) {
           if (!m.match.length) continue;
           if (m.index > pos) view.append(document.createTextNode(src.slice(pos, m.index)));
           view.append(el('mark', { text: m.match }));
@@ -661,7 +657,61 @@
           list.append(el('div', { class: 'list-row' }, el('span', { class: 'list-value', style: 'color: var(--muted); font-family: var(--sans); font-size: 13px', text: 'No matches in this test string.' })));
         }
         const count = res.value.count;
-        setStatus(status, count + (count === 1 ? ' match' : ' matches') + ' · flags "' + flags.value + '"' + (res.value.truncated ? ' · truncated at 500' : ''), 'ok');
+        setStatus(status, count + (count === 1 ? ' match' : ' matches') + ' · flags "' + activeFlags + '"' + (res.value.truncated ? ' · truncated at 500' : ''), 'ok');
+      }
+
+      function run(input) {
+        let url;
+        let worker;
+        try {
+          url = URL.createObjectURL(new Blob([K.regexWorkerSource()], { type: 'text/javascript' }));
+          worker = new Worker(url);
+        } catch {
+          if (url) URL.revokeObjectURL(url);
+          setStatus(status, 'Regex testing requires browser worker support.', 'error');
+          return;
+        }
+
+        function cancel() {
+          clearTimeout(timeout);
+          worker.terminate();
+          URL.revokeObjectURL(url);
+          cancelRun = () => {};
+        }
+
+        function finish(result, highlight) {
+          if (cancelRun !== cancel) return;
+          cancel();
+          renderResult(result, highlight, input.text, input.flags);
+        }
+
+        const timeout = setTimeout(() => {
+          finish({ ok: false, error: 'Match took too long. Try a shorter test string or simpler pattern.' });
+        }, 1000);
+        cancelRun = cancel;
+        worker.onmessage = ({ data }) => finish(data.result, data.highlight);
+        worker.onerror = (event) => {
+          event.preventDefault();
+          finish({ ok: false, error: 'Could not start the regex worker.' });
+        };
+        worker.postMessage(input);
+      }
+
+      function update() {
+        cancelRun();
+        list.textContent = '';
+        view.textContent = '';
+        const input = { pattern: pattern.value, flags: flags.value, text: text.value };
+        if (input.pattern.length > 4096 || input.text.length > 65536) {
+          setStatus(status, 'Use a pattern of at most 4,096 and a test string of at most 65,536 UTF-16 code units.', 'error');
+          return;
+        }
+        setStatus(status, 'Testing…');
+        const delay = setTimeout(() => {
+          cancelRun = () => {};
+          run(input);
+        }, 120);
+        cancelRun = () => clearTimeout(delay);
       }
       pattern.addEventListener('input', update);
       flags.addEventListener('input', update);
@@ -682,6 +732,7 @@
           shellCard('Highlight', null, true, view)),
         shellCard('Matches', null, true, list)));
       update();
+      return () => cancelRun();
     }
   });
 
@@ -938,6 +989,7 @@
   /* Navigation + boot ---------------------------------------------------- */
 
   let activeId = null;
+  let disposeTool;
 
   function renderNav(filter) {
     const nav = $('#nav');
@@ -979,9 +1031,11 @@
     $('#toolGlyph').textContent = tool.glyph;
     $('#toolGroup').textContent = tool.group;
     const panel = $('#panel');
+    disposeTool?.();
+    disposeTool = undefined;
     panel.textContent = '';
     try {
-      tool.render(panel);
+      disposeTool = tool.render(panel);
     } catch (err) {
       console.error(err);
       panel.append(el('pre', { class: 'code', text: 'Something went wrong while rendering this tool:\n' + err.message }));

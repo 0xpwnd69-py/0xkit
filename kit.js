@@ -349,26 +349,42 @@
         index: m.index,
         match: m[0],
         groups: m.slice(1).map((g) => (g === undefined ? null : g)),
-        named: m.groups ? Object.assign({}, m.groups) : null,
+        named: m.groups ? { ...m.groups } : null,
       });
       if (!re.global && !re.sticky) {
         const m = re.exec(source);
         if (m) matches.push(shape(m));
-        return ok({ matches, count: matches.length, truncated: false });
+        return { ok: true, value: { matches, count: matches.length, truncated: false } };
       }
       let m;
-      let guard = 0;
       let truncated = false;
       while ((m = re.exec(source)) !== null) {
         if (matches.length >= limit) { truncated = true; break; }
         matches.push(shape(m));
-        if (m.index === re.lastIndex) re.lastIndex += 1;
-        if (++guard > 200000) break;
+        if (m[0] === '') {
+          const codePoint = source.codePointAt(re.lastIndex);
+          re.lastIndex += (re.unicode || re.unicodeSets) && codePoint > 0xffff ? 2 : 1;
+        }
       }
-      return ok({ matches, count: matches.length, truncated });
+      return { ok: true, value: { matches, count: matches.length, truncated } };
     } catch (e) {
-      return err(e.message);
+      return { ok: false, error: e.message };
     }
+  }
+
+  function regexWorkerSource() {
+    // The worker gets the bundled matcher as code and every user value as message data.
+    // A blob URL also works when the app is opened directly from disk.
+    return `
+      ${runRegex.toString()}
+      self.onmessage = ({ data: { pattern, flags, text } }) => {
+        const result = runRegex(pattern, flags, text);
+        const highlight = result.ok && !flags.includes('g')
+          ? runRegex(pattern, flags + 'g', text).value?.matches
+          : result.value?.matches;
+        self.postMessage({ result, highlight });
+      };
+    `;
   }
 
   /* ------------------------------------------------------------------ */
@@ -631,6 +647,7 @@
     passwordAlphabet, entropyBits, passwordStrength, generatePassword,
     relativeTime, convertTimestamp,
     runRegex,
+    regexWorkerSource,
     splitWords, convertCase,
     diffLines,
     convertBase,

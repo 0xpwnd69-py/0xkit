@@ -22,7 +22,7 @@
 | **Crypto** | Hash | SHA-1, SHA-256, SHA-384 and SHA-512 digests via WebCrypto |
 | | Password Generator | Random passwords with configurable charsets and a live entropy meter |
 | | UUID Generator | Bulk UUID v4 generation (1–100) with per-line and copy-all |
-| **Text** | Regex Tester | Live match highlighting, capture groups, named groups and errors |
+| **Text** | Regex Tester | Live match highlighting and capture groups in a background worker with a one-second timeout |
 | | Case Converter | camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, dot.case and more |
 | | Text Diff | Line-by-line LCS diff with add/remove stats |
 | | Text Stats | Words, characters, sentences, lines, bytes, reading and speaking time |
