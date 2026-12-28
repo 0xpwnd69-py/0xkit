@@ -1,6 +1,8 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
 import { createRequire } from 'node:module';
+import { Worker } from 'node:worker_threads';
 
 const require = createRequire(import.meta.url);
 const Kit = require('../kit.js');
@@ -126,6 +128,34 @@ test('Regex tester returns matches, groups and errors', () => {
   assert.equal(Kit.runRegex('(', 'g', 'x').ok, false);
   const named = Kit.runRegex('(?<user>[a-z]+)', 'g', 'hi there');
   assert.equal(named.value.matches[0].named.user, 'hi');
+});
+
+test('Regex tester advances across whole code points after empty Unicode matches', () => {
+  const unicode = Kit.runRegex('(?=)', 'gu', '😀x');
+  assert.deepEqual(unicode.value.matches.map((match) => match.index), [0, 2, 3]);
+  assert.equal(unicode.value.truncated, false);
+  const units = Kit.runRegex('(?=)', 'g', '😀x');
+  assert.deepEqual(units.value.matches.map((match) => match.index), [0, 1, 2, 3]);
+});
+
+test('Regex worker receives values as data and separates matches from highlights', { timeout: 2000 }, async (t) => {
+  const worker = new Worker(`
+    const { parentPort } = require('node:worker_threads');
+    const self = { postMessage: (data) => parentPort.postMessage(data) };
+    ${Kit.regexWorkerSource()}
+    parentPort.on('message', (data) => self.onmessage({ data }));
+  `, { eval: true });
+  t.after(() => worker.terminate());
+
+  worker.postMessage({ pattern: '(?<number>\\d+)', flags: '', text: 'a1 b22' });
+  const [{ result, highlight }] = await once(worker, 'message');
+  assert.equal(result.value.count, 1);
+  assert.deepEqual(result.value.matches[0].named, { number: '1' });
+  assert.deepEqual(highlight.map((match) => match.match), ['1', '22']);
+
+  worker.postMessage({ pattern: '(', flags: 'g', text: 'test' });
+  const [invalid] = await once(worker, 'message');
+  assert.equal(invalid.result.ok, false);
 });
 
 test('Case converter supports all modes', () => {
